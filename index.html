@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teletype Reader</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; background: #181818; color: #fff; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: none; font-size: 16px; box-sizing: border-box; }
+    input { background: #2b2b2b; color: #fff; }
+    button { background: #2ea6ff; color: #fff; font-weight: bold; cursor: pointer; }
+    .hint { font-size: 13px; color: #aaa; }
+  </style>
+</head>
+<body>
+  <div id="gen" style="display:none;">
+    <h3>Генератор ссылок для @doffy55090</h3>
+    <input id="bot" placeholder="Юзернейм бота (без @), например: doffy_bot">
+    <input id="app" placeholder="Короткое имя приложения, например: read">
+    <input id="url" placeholder="Вставьте ссылку на статью Teletype">
+    <button onclick="makeLink()">Скопировать ссылку для Telegram</button>
+    <p id="res" class="hint"></p>
+  </div>
+
+  <script>
+    const USERNAME = "@doffy55090";
+    const tg = window.Telegram?.WebApp;
+    const param = tg?.initDataUnsafe?.start_param;
+
+    if (tg && tg.initData) {
+      tg.expand();
+      let target = https://teletype.in{USERNAME};
+      if (param) {
+        try {
+          const decoded = decodeURIComponent(escape(atob(param.replace(/-/g, '+').replace(/_/g, '/'))));
+          target = https://teletype.in{USERNAME}/${decoded};
+        } catch (e) {
+          target = https://teletype.in{USERNAME}/${param};
+        }
+      }
+      window.location.replace(target);
+    } else {
+      document.getElementById("gen").style.display = "block";
+    }
+
+    function makeLink() {
+      const bot = document.getElementById("bot").value.trim().replace(/^@/, "");
+      const app = document.getElementById("app").value.trim();
+      const rawUrl = document.getElementById("url").value.trim();
+      const slug = rawUrl.split(${USERNAME}/)[1]?.split("?")[0] || "";
+      const encoded = btoa(unescape(encodeURIComponent(slug))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const finalLink = encoded ? https://t.me{bot}/${app}?startapp=${encoded} : https://t.me{bot}/${app};
+      navigator.clipboard.writeText(finalLink);
+      document.getElementById("res").innerText = "Скопировано: " + finalLink;
+    }
+  </script>
+</body>
+</html>
